@@ -193,7 +193,37 @@ foreach ($wwan_cols as $idx => $row) {
         $aliasParts[] = trim((string) $row[21]);
     }
     if (!empty($row[45])) {
-        $aliasParts[] = trim((string) $row[45]);
+        $carrierRaw = trim((string) $row[45]);
+        $aliasParts[] = $carrierRaw;
+
+        // Normalize carrier string (e.g. "15(Vodafone)" -> "Vodafone") and save as device attribute
+        $carrier = $carrierRaw;
+        if (preg_match('/\(([^)]+)\)/', $carrierRaw, $cm)) {
+            $carrier = trim($cm[1]);
+        }
+        $carrierLower = strtolower($carrier);
+        if (str_contains($carrierLower, 'vodafone') || str_starts_with($carrierRaw, '15')) {
+            $carrier = 'Vodafone';
+        } elseif ($carrierLower === 'ee' || str_contains($carrierLower, 'everything') || preg_match('/^(30|33|34)\b/', $carrierRaw)) {
+            $carrier = 'EE';
+        } elseif (str_contains($carrierLower, 'o2') || str_contains($carrierLower, 'telefonica') || preg_match('/^(10|11)\b/', $carrierRaw)) {
+            $carrier = 'O2';
+        } elseif ($carrierLower === '3' || str_contains($carrierLower, 'three') || str_contains($carrierLower, 'h3g') || str_starts_with($carrierRaw, '20')) {
+            $carrier = 'Three';
+        }
+
+        $devModel = \App\Models\Device::find($device['device_id']);
+        if ($devModel) {
+            if ($carrier !== '') {
+                $devModel->setAttrib('avara_carrier', $carrier);
+            }
+            if (!empty($row[21])) {
+                $devModel->setAttrib('avara_radio_technology', trim((string) $row[21]));
+            }
+            if (!empty($row[28])) {
+                $devModel->setAttrib('avara_lte_cell_id', trim((string) $row[28]));
+            }
+        }
     }
     if (isset($row[27]) && (int) $row[27] > 0) {
         $aliasParts[] = 'Band ' . (int) $row[27];
