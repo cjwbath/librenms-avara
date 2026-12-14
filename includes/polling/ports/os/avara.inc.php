@@ -47,6 +47,40 @@ foreach ($eth_cols as $idx => $row) {
         'ifInErrors' => (int) ($row[18] ?? 0),
         'ifOutErrors' => 0,
     ];
+
+    // Sync WAN IPv4 address & subnet mask (columns 23 & 24) into native ipv4_addresses table
+    $portId = \App\Models\Port::where('device_id', $device['device_id'])
+        ->where('ifIndex', $ifIndex)
+        ->value('port_id');
+
+    if ($portId) {
+        if ($ip !== '' && $ip !== '0.0.0.0' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            $mask = trim((string) ($row[24] ?? ''));
+            $prefix = 32;
+            if ($mask !== '' && $mask !== '0.0.0.0' && filter_var($mask, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                $prefix = substr_count(decbin(ip2long($mask)), '1');
+            }
+            $ipObj = \LibreNMS\Util\IPv4::parse("{$ip}/{$prefix}");
+
+            \App\Models\Ipv4Address::where('port_id', $portId)
+                ->where('ipv4_address', '!=', $ip)
+                ->delete();
+
+            \App\Models\Ipv4Address::updateOrCreate(
+                [
+                    'port_id'      => $portId,
+                    'ipv4_address' => $ip,
+                ],
+                [
+                    'ipv4_prefixlen' => $prefix,
+                    'ipv4_network'   => $ipObj->getNetworkAddress() . '/' . $prefix,
+                    'context_name'   => '',
+                ]
+            );
+        } else {
+            \App\Models\Ipv4Address::where('port_id', $portId)->delete();
+        }
+    }
 }
 
 // 2. WAN interfaces: 1.3.6.1.4.1.20138.20.50.8.2.1 (ifIndex 2001..2006)
@@ -108,6 +142,40 @@ foreach ($wan_cols as $idx => $row) {
         'ifInErrors' => (int) ($row[33] ?? 0),
         'ifOutErrors' => 0,
     ];
+
+    // Sync WAN IPv4 address & subnet mask (columns 23 & 24) into native ipv4_addresses table
+    $portId = \App\Models\Port::where('device_id', $device['device_id'])
+        ->where('ifIndex', $ifIndex)
+        ->value('port_id');
+
+    if ($portId) {
+        if ($ip !== '' && $ip !== '0.0.0.0' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            $mask = trim((string) ($row[24] ?? ''));
+            $prefix = 32;
+            if ($mask !== '' && $mask !== '0.0.0.0' && filter_var($mask, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                $prefix = substr_count(decbin(ip2long($mask)), '1');
+            }
+            $ipObj = \LibreNMS\Util\IPv4::parse("{$ip}/{$prefix}");
+
+            \App\Models\Ipv4Address::where('port_id', $portId)
+                ->where('ipv4_address', '!=', $ip)
+                ->delete();
+
+            \App\Models\Ipv4Address::updateOrCreate(
+                [
+                    'port_id'      => $portId,
+                    'ipv4_address' => $ip,
+                ],
+                [
+                    'ipv4_prefixlen' => $prefix,
+                    'ipv4_network'   => $ipObj->getNetworkAddress() . '/' . $prefix,
+                    'context_name'   => '',
+                ]
+            );
+        } else {
+            \App\Models\Ipv4Address::where('port_id', $portId)->delete();
+        }
+    }
 }
 
 // 3. WWAN / LTE port: 1.3.6.1.4.1.20138.20.50.5.2.1 (ifIndex 3001)
@@ -157,4 +225,38 @@ foreach ($wwan_cols as $idx => $row) {
         'ifInErrors' => 0,
         'ifOutErrors' => 0,
     ];
+
+    // Sync WAN IPv4 address & subnet mask (columns 23 & 24) into native ipv4_addresses table
+    $portId = \App\Models\Port::where('device_id', $device['device_id'])
+        ->where('ifIndex', $ifIndex)
+        ->value('port_id');
+
+    if ($portId) {
+        if ($ip !== '' && $ip !== '0.0.0.0' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            $mask = trim((string) ($row[24] ?? ''));
+            $prefix = 32;
+            if ($mask !== '' && $mask !== '0.0.0.0' && filter_var($mask, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                $prefix = substr_count(decbin(ip2long($mask)), '1');
+            }
+            $ipObj = \LibreNMS\Util\IPv4::parse("{$ip}/{$prefix}");
+
+            \App\Models\Ipv4Address::where('port_id', $portId)
+                ->where('ipv4_address', '!=', $ip)
+                ->delete();
+
+            \App\Models\Ipv4Address::updateOrCreate(
+                [
+                    'port_id'      => $portId,
+                    'ipv4_address' => $ip,
+                ],
+                [
+                    'ipv4_prefixlen' => $prefix,
+                    'ipv4_network'   => $ipObj->getNetworkAddress() . '/' . $prefix,
+                    'context_name'   => '',
+                ]
+            );
+        } else {
+            \App\Models\Ipv4Address::where('port_id', $portId)->delete();
+        }
+    }
 }
