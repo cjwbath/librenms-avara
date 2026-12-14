@@ -112,9 +112,6 @@ foreach ($wan_cols as $idx => $row) {
         $aliasParts[] = $selector;
     }
     $ip = trim((string) ($row[23] ?? ''));
-    if ($ip !== '' && $ip !== '0.0.0.0') {
-        $aliasParts[] = "IP: {$ip}";
-    }
     $gw = trim((string) ($row[25] ?? ''));
     if ($gw !== '' && $gw !== '0.0.0.0') {
         $aliasParts[] = "GW: {$gw}";
