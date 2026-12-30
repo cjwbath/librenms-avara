@@ -30,12 +30,28 @@ foreach ($eth_cols as $idx => $row) {
         default => 'unknown',
     };
 
+    // Use the ifAlias to show media and VLAN info
     $media = ($idx >= 9) ? '100/1000 SFP' : '10/100 Copper';
+    
+    $vlanmode = (int)($row[19] ?? 0);
+    $vlanmode_desc = match ($vlanmode) {
+        1 => 'access',
+        2 => 'trunk',
+        3 => 'filtrunk',
+        4 => 'none',
+        default => 'unknown',
+    };
+    $pvid = $row[6] ?? 0;
+
+    $ifAlias = $media;
+    if ($vlanmode > 0 && $vlanmode < 4) {
+        $ifAlias .= " | VLAN $pvid ($vlanmode_desc)";
+    }
 
     $port_stats[$ifIndex] = [
         'ifName' => $name,
         'ifDescr' => $name,
-        'ifAlias' => $media,
+        'ifAlias' => $ifAlias,
         'ifType' => 'ethernetCsmacd',
         'ifAdminStatus' => $admin,
         'ifOperStatus' => $oper,
